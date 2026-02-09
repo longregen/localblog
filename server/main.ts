@@ -10,14 +10,12 @@ import type { MarkdownIt } from "../shared/types.ts";
 import { handleApiRequest } from "../api/index.ts";
 import type { ApiContext } from "../api/index.ts";
 
-// Load markdown-it (UMD module that assigns to self/window/exports)
 const markdownItPath = new URL("../client/vendor/markdown-it.min.js", import.meta.url).pathname;
 const markdownItCode = await Deno.readTextFile(markdownItPath);
 const self = globalThis;
 new Function("self", markdownItCode)(self);
 (globalThis as any).markdownit = (globalThis as any).markdownit as MarkdownIt;
 
-// Config
 const DB_PATH = Deno.env.get("LOCALBLOG_DB_PATH") || "./blog.sqlite";
 const SCHEMA = Deno.readTextFileSync("./shared/schema.sql");
 
@@ -73,7 +71,6 @@ function json(data: unknown, status = 200): Response {
   });
 }
 
-// Verify signed request - shared by sync POST and could be reused
 async function verifySignedRequest(
   req: Request,
   host: string,
@@ -166,7 +163,6 @@ async function handleSyncPost(req: Request, host: string): Promise<Response> {
 async function handleServerApiRequest(req: Request, host: string, pathname: string): Promise<Response> {
   const bodyText = req.method === "POST" || req.method === "PUT" ? await req.text() : "";
 
-  // Verify signature for authenticated requests
   let pubkey_jwk: string | null = null;
   if (req.headers.get("X-Signature") && ADMIN_PUBLIC_JWK) {
     const { verified } = await verifySignedRequest(req, host, pathname, bodyText);
@@ -225,19 +221,16 @@ async function handleRequest(req: Request): Promise<Response> {
     return new Response(null, { headers: CORS_HEADERS });
   }
 
-  // Sync endpoints
   if (pathname === "/api/sync") {
     return req.method === "GET"
       ? handleSyncGet(searchParams)
       : handleSyncPost(req, host);
   }
 
-  // Other API endpoints
   if (pathname.startsWith("/api/")) {
     return handleServerApiRequest(req, host, pathname);
   }
 
-  // Database download
   if (pathname === "/db.sqlite" && req.method === "GET") {
     try {
       const data = await Deno.readFile(DB_PATH);
@@ -249,11 +242,9 @@ async function handleRequest(req: Request): Promise<Response> {
     }
   }
 
-  // Static files
   const staticResponse = await serveStaticFile(pathname);
   if (staticResponse) return staticResponse;
 
-  // Page rendering
   if (req.method === "GET") {
     const ctx: UserContext = { profile: null };
     const isFragment = req.headers.get("HX-Request") === "true";

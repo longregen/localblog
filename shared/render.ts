@@ -6,8 +6,7 @@ export interface UserContext {
   profile: { name?: string | null; image_url?: string | null; is_admin: boolean } | null;
 }
 
-// Utilities
-export function htmlEscape(s: any): string {
+export function htmlEscape(s: unknown): string {
   return String(s ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -42,7 +41,6 @@ async function getSettings(db: DB) {
   };
 }
 
-// Main render function
 export async function renderPage(
   db: DB,
   pathname: string,
@@ -52,7 +50,6 @@ export async function renderPage(
 ): Promise<string | null> {
   let fragment: string | null = null;
 
-  // Route matching and rendering
   if (pathname === "/") {
     fragment = await renderHome(db);
   } else if (pathname === "/login") {
@@ -79,7 +76,6 @@ export async function renderPage(
   return isFragment ? fragment : await renderLayout(fragment, ctx, db);
 }
 
-// Layout
 async function renderLayout(body: string, ctx: UserContext, db: DB): Promise<string> {
   const settings = await getSettings(db);
   return `<!doctype html>
@@ -110,7 +106,6 @@ async function renderLayout(body: string, ctx: UserContext, db: DB): Promise<str
 </html>`;
 }
 
-// Pages
 async function renderHome(db: DB): Promise<string> {
   const settings = await getSettings(db);
   const posts = await db.prepare(`
@@ -184,7 +179,6 @@ async function renderPost(db: DB, slug: string): Promise<string> {
 <a href="/">Back</a>`;
 }
 
-// Auth pages
 function renderLogin(): string {
   return `
 <h1>Login</h1>
@@ -213,7 +207,6 @@ function renderProfile(profile: { name?: string | null; image_url?: string | nul
 <div id="profile-message"></div>`;
 }
 
-// Admin pages
 async function renderAdmin(db: DB): Promise<string> {
   const settings = await getSettings(db);
   const posts = await db.prepare(`
@@ -386,14 +379,10 @@ async function renderFileEditor(db: DB): Promise<string> {
       const saveMessage = document.getElementById('save-message');
 
       if (response.ok) {
-        saveBtn.textContent = 'Saved!';
         saveMessage.textContent = 'File saved and will sync to all clients';
         saveMessage.style.color = 'var(--color-success)';
-        setTimeout(() => {
-          saveBtn.textContent = 'Save';
-          saveBtn.disabled = false;
-          saveMessage.textContent = '';
-        }, 3000);
+        saveBtn.textContent = 'Save';
+        saveBtn.disabled = false;
       } else {
         const error = await response.json();
         saveMessage.textContent = 'Error: ' + (error.error || 'Unknown error');

@@ -1,15 +1,5 @@
 /// <reference lib="webworker" />
 
-/**
- * Simplified Service Worker
- *
- * Changes from original:
- * - Removed complex retry logic (retryWithBackoff) - workers are reliable
- * - Removed unused PendingRequest interface and pendingRequests Map
- * - Removed isValidMessage helper (inline simple checks)
- * - Simplified handler functions
- */
-
 import { CORS_HEADERS, LOCAL_ROUTES, WORKER_TIMEOUT_MS } from '../shared/constants.ts';
 import { getPrivateKey } from './lib/state-store.ts';
 import { canonicalPublicJwkString } from '../shared/signing.ts';

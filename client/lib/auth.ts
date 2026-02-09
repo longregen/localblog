@@ -120,13 +120,9 @@ export const setupAuthClickHandlers = () => {
         return;
       }
 
-      debugMessage.textContent = "Deleting local database...";
+      debugMessage.textContent = "Resetting local database...";
       resetDb();
-
-      setTimeout(() => {
-        debugMessage.textContent = "Database reset initiated. Reloading...";
-        setTimeout(() => window.location.reload(), 1000);
-      }, 500);
+      window.location.reload();
     }
   });
 
