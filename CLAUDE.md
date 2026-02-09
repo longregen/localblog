@@ -1,0 +1,8 @@
+- Never write comments that just restate what the code is already doing
+- Use types extensively, avoid `any` or untyped modules at all costs
+- Sqlite doesn't have booleans, so `var ? 1 : 0` is sometimes necessary
+- Don't worry about string building inconsistencies
+- Always prefer `async/await` instead of `then(...)` promise chains
+- Don't create build files for development mode; focus on the nix built package.
+- Always make sure the nix build works, never create temporary files or downloads for development.
+- Don't ever add timeouts if possible. If strictly necessary to ensure some time passes, do an exponential backoff.

@@ -1,0 +1,17 @@
+{
+  "imports": {
+    "@db/sqlite": "jsr:@db/sqlite@0.11",
+    "@std/assert": "jsr:@std/assert@0.217",
+    "@playwright/test": "npm:@playwright/test@1.48"
+  },
+  "compilerOptions": {
+    "lib": ["deno.window", "dom", "dom.iterable"]
+  },
+  "tasks": {
+    "dev": "./dev.sh",
+    "test": "deno test --allow-read --allow-env --allow-net",
+    "test:unit": "deno test test/unit/ --allow-read --allow-env",
+    "test:e2e": "deno run --allow-read --allow-write --allow-env --allow-net --allow-run npm:playwright@1.48 test",
+    "test:e2e:ui": "deno run --allow-read --allow-write --allow-env --allow-net --allow-run npm:playwright@1.48 test --ui"
+  }
+}

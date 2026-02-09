@@ -1,0 +1,59 @@
+# Database
+blog.sqlite
+*.db
+*.sqlite
+
+# Deno
+.deno/
+.deno-cache/
+
+
+# Node (if using npm for any reason)
+node_modules/
+package-lock.json
+
+# Generated files
+client/*.js
+client/*.js.map
+
+# Vendor dependencies (downloaded, not checked in)
+client/vendor/
+client/favicon.ico
+client/icon-192.png
+client/icon-512.png
+
+
+# Build artifacts
+result
+result-*
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Environment
+.env
+.env.local
+
+# Test artifacts
+minimal/test-blog.db
+minimal/.test-server.pid
+test-results/
+
+# Nix
+.direnv/
