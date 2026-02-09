@@ -20,7 +20,6 @@ export async function handleApiRequest(
   body: string,
   ctx: ApiContext
 ): Promise<ApiResult> {
-  // Handle file API separately (supports PUT and GET)
   if (path === '/api/file') {
     if (method === 'PUT') return handleFilePut(body, ctx);
     if (method === 'GET') return handleFileGet(body, ctx);
@@ -53,7 +52,6 @@ function execSql(ctx: ApiContext, sql: string, params: any[]) {
 const ok = (body: string): ApiResult => ({ status: 200, body, contentType: 'text/html' });
 const err = (status: number, msg: string): ApiResult => ({ status, body: `<p>Error: ${msg}</p>`, contentType: 'text/html' });
 
-// POST /api/admin/settings
 function handleSettings(params: URLSearchParams, ctx: ApiContext): ApiResult {
   const timestamp = now();
   const blogTitle = params.get('blog_title') || '';
@@ -65,7 +63,6 @@ function handleSettings(params: URLSearchParams, ctx: ApiContext): ApiResult {
   return ok('<p>Settings saved.</p>');
 }
 
-// POST /api/admin/post
 function handlePost(params: URLSearchParams, ctx: ApiContext): ApiResult {
   if (!ctx.pubkey_jwk) return err(401, 'Not logged in');
 
@@ -90,19 +87,17 @@ function handlePost(params: URLSearchParams, ctx: ApiContext): ApiResult {
     [slug, title, description, content_md, published, timestamp, timestamp]
   );
 
-  // Link post to author
   const rows = ctx.db.exec('SELECT id FROM profiles WHERE pubkey_jwk = ?', { bind: [ctx.pubkey_jwk], returnValue: 'resultRows' });
   if (rows.length > 0) {
     execSql(ctx,
       'INSERT INTO post_authors (post_id, profile_id, updated_at) SELECT last_insert_rowid(), ?, ?',
-      [rows[0][0], timestamp]
+      [rows[0].id, timestamp]
     );
   }
 
   return ok('<p>Post created.</p>');
 }
 
-// POST /api/profile
 function handleProfile(params: URLSearchParams, ctx: ApiContext): ApiResult {
   if (!ctx.pubkey_jwk) return err(401, 'Not logged in');
 
@@ -127,7 +122,6 @@ function handleProfile(params: URLSearchParams, ctx: ApiContext): ApiResult {
   return ok('<p>Profile saved.</p>');
 }
 
-// PUT /api/file - Upload/update a static file
 function handleFilePut(body: string, ctx: ApiContext): ApiResult {
   if (!ctx.pubkey_jwk) return err(401, 'Not logged in');
 
@@ -162,7 +156,6 @@ function handleFilePut(body: string, ctx: ApiContext): ApiResult {
   return { status: 200, body: JSON.stringify({ success: true }), contentType: 'application/json' };
 }
 
-// GET /api/file - Retrieve a static file (body contains path as query param format)
 function handleFileGet(body: string, ctx: ApiContext): ApiResult {
   const params = new URLSearchParams(body);
   const path = params.get('path');

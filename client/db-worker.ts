@@ -1,12 +1,5 @@
 /// <reference lib="webworker" />
 
-/**
- * Unified Worker
- *
- * Handles SQLite operations, page rendering, API calls, and sync with server.
- * Consolidates db-worker, render-worker, and api-worker into one.
- */
-
 import { getPrivateKey } from './lib/state-store.ts';
 import { canonicalPublicJwkString, createSignedHeaders } from '../shared/signing.ts';
 import { OPFS_DB_PATH, SYNC_DEBOUNCE_MS, SYNC_INTERVAL_MS } from '../shared/constants.ts';
@@ -242,7 +235,6 @@ async function syncPull() {
 
     db.exec("BEGIN TRANSACTION");
     try {
-      // Sync tables using batch upsert pattern
       const tables = [
         { rows: data.settings, sql: "INSERT OR REPLACE INTO settings (key, value, updated_at) VALUES (?, ?, ?)",
           map: (r: any) => [r.key, r.value, r.updated_at] },
